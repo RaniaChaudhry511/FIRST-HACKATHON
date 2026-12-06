@@ -2,6 +2,7 @@
 
 from datetime import datetime
 from math import isfinite
+from numbers import Real
 from pathlib import Path
 
 import joblib
@@ -79,20 +80,6 @@ def predict_payment(
         [{column: model_input[column] for column in MODEL_INPUT_COLUMNS}],
         columns=MODEL_INPUT_COLUMNS,
     )
-    try:
-        fraud_probability = float(model.predict_proba(features)[0, 1])
-    except (TypeError, ValueError) as error:
-        logger.error(
-            "prediction_error user_id=%s error_type=%s",
-            user_id,
-            type(error).__name__,
-        )
-        raise
-    if not isfinite(fraud_probability) or not 0 <= fraud_probability <= 1:
-        logger.error("prediction_error user_id=%s reason=invalid_probability", user_id)
-        raise RuntimeError("The model returned an invalid fraud probability.")
-
-    is_fraud_predicted = fraud_probability >= FRAUD_THRESHOLD
     with get_session() as session:
         try:
             payment = session.get(Payment, payment_id)
@@ -109,10 +96,38 @@ def predict_payment(
                 user_id,
             )
             raise ValueError("Payment was not found for this user.")
+        amount_pkr = payment.amount_pkr
+        if (
+            amount_pkr is None
+            or isinstance(amount_pkr, bool)
+            or not isinstance(amount_pkr, Real)
+            or not isfinite(amount_pkr)
+            or amount_pkr <= 0
+        ):
+            logger.warning(
+                "prediction_rejected user_id=%s payment_id=%s",
+                user_id,
+                payment_id,
+            )
+            raise ValueError("Amount must be a positive number")
         if payment.method != method:
             logger.warning("prediction_failed user_id=%s reason=payment_method_mismatch", user_id)
             raise ValueError("method must match the existing payment.")
 
+        try:
+            fraud_probability = float(model.predict_proba(features)[0, 1])
+        except (TypeError, ValueError) as error:
+            logger.error(
+                "prediction_error user_id=%s error_type=%s",
+                user_id,
+                type(error).__name__,
+            )
+            raise
+        if not isfinite(fraud_probability) or not 0 <= fraud_probability <= 1:
+            logger.error("prediction_error user_id=%s reason=invalid_probability", user_id)
+            raise RuntimeError("The model returned an invalid fraud probability.")
+
+        is_fraud_predicted = fraud_probability >= FRAUD_THRESHOLD
         prediction = Prediction(
             user_id=user_id,
             payment_id=payment_id,

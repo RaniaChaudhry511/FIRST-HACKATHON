@@ -1,0 +1,10 @@
+2026-12-06 13:57:36,425 WARNING login_failure user_id=1
+2026-12-06 13:57:36,912 INFO register_success user_id=1
+2026-12-06 13:57:37,399 WARNING register_failed reason=duplicate_username
+2026-12-06 13:57:37,909 INFO register_success user_id=1
+2026-12-06 13:57:38,408 INFO register_success user_id=2
+2026-12-06 13:57:38,412 INFO prediction_made user_id=1 prediction_id=1
+2026-12-06 13:57:38,424 INFO prediction_made user_id=2 prediction_id=2
+2026-12-06 13:59:38,498 INFO register_success user_id=1
+2026-12-06 13:59:38,963 INFO login_success user_id=1
+2026-12-06 13:59:38,995 INFO prediction_made user_id=1 prediction_id=1
