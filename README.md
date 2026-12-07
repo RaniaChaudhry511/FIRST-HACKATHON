@@ -45,9 +45,6 @@ Limitations
 The data is synthetic, not real payments.
 Payment is simulated; there is no bank or wallet API.
 The deployed demo uses SQLite, so data can reset on redeploy. PostgreSQL is planned for production.
-AI Tools Used
-
-Codex (step-by-step code generation) and Gemini (architecture diagram). All code was run and checked by the author.
 
 Architecture
 
